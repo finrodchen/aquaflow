@@ -41,6 +41,7 @@ export default function App() {
   const [showTooltip, setShowTooltip] = useState(false);
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('default');
   const [activeTab, setActiveTab] = useState<'dashboard' | 'achievements'>('dashboard');
+  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
 
   // --- Initialization ---
   useEffect(() => {
@@ -53,7 +54,27 @@ export default function App() {
     if ('Notification' in window) {
       setNotificationPermission(Notification.permission);
     }
+
+    const handleBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    };
   }, []);
+
+  const handleInstallClick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setDeferredPrompt(null);
+    }
+  };
 
   // Save to LocalStorage
   useEffect(() => {
@@ -511,6 +532,17 @@ export default function App() {
                     {notificationPermission === 'granted' ? '已啟用' : '待設定'}
                   </span>
                 </div>
+                {deferredPrompt && (
+                  <div className="flex flex-col border-l border-slate-200 pl-8">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 mb-0.5">應用程式</span>
+                    <button 
+                      onClick={handleInstallClick}
+                      className="font-bold text-sm text-blue-600 hover:text-blue-700 transition-colors text-left"
+                    >
+                      安裝至電腦
+                    </button>
+                  </div>
+                )}
                 <div className="ml-auto flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
                   <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
                   System Stable
