@@ -39,15 +39,7 @@ AquaFlow 是一款極簡主義的飲水提醒應用程式，採用現代化的�
     npm install
     ```
 
-3.  **環境變數設定**：
-    將 `.env.example` 複製並重新命名為 `.env.local`：
-    ```bash
-    cp .env.example .env.local
-    ```
-    編輯 `.env.local` 並填入必要的 API Key（若有需要）：
-    * `GEMINI_API_KEY`: 你的 Google AI Studio API Key。
-
-4.  **啟動開發伺服器**：
+3.  **啟動開發伺服器**：
     ```bash
     npm run dev
     ```
